@@ -1,8 +1,12 @@
 # Versão do app do celular. O buildozer.spec lê este número (version.regex),
 # então o APK e o que aparece no app são sempre iguais. Suba a cada mudança.
-__version__ = "1.0.8"
+__version__ = "1.0.9"
 
 NOVIDADES = {
+    "1.0.9": [
+        "Sincroniza sozinho só ao abrir o app; voltando do segundo plano, não",
+        "Para atualizar na hora: puxe a tela Início para baixo (Agenda e Plataformas não puxam mais)",
+    ],
     "1.0.8": [
         "Correção: a 1.0.7 não instalava por cima em alguns celulares",
         "Notificações continuam: véspera e horas antes de cada trabalho (Ajustes → Notificações)",

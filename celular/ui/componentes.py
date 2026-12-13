@@ -389,6 +389,7 @@ class PainelAtualizavel(FloatLayout):
     """
     Tela com rolagem: puxe para baixo (estando no topo) e solte para atualizar.
     Aparece o logo com o círculo girando enquanto sincroniza.
+    ao_atualizar=None: só rolagem, sem puxar para atualizar (o logo ainda gira se sincronizar).
     """
     LIMITE = 90       # dp que precisa puxar
 
@@ -418,7 +419,8 @@ class PainelAtualizavel(FloatLayout):
         return self.rolagem.scroll_y >= 0.995 or self.conteudo.height <= self.rolagem.height
 
     def on_touch_down(self, touch):
-        if self.collide_point(*touch.pos) and not self._atualizando and self.no_topo():
+        if (self.ao_atualizar and self.collide_point(*touch.pos) and not self._atualizando
+                and self.no_topo()):
             touch.ud["puxar_de"] = touch.y
         return super().on_touch_down(touch)
 

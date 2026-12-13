@@ -473,7 +473,7 @@ class TelaAgenda(Screen):
         self.ano, self.mes = hoje.year, hoje.month
         self.filtro = "todos"
         raiz = BoxLayout(orientation="vertical")
-        self.painel = PainelAtualizavel(app.tema, ao_atualizar=lambda: app.sincronizar(manual=True))
+        self.painel = PainelAtualizavel(app.tema, ao_atualizar=None)   # puxar para atualizar só no Início
         raiz.add_widget(self.painel)
         raiz.add_widget(navegacao(app, "agenda"))
         self.add_widget(raiz)
@@ -1178,7 +1178,7 @@ class TelaPlataformas(Screen):
         super().__init__(name="plataformas", **kw)
         self.app = app
         raiz = BoxLayout(orientation="vertical")
-        self.painel = PainelAtualizavel(app.tema, ao_atualizar=lambda: app.sincronizar(manual=True))
+        self.painel = PainelAtualizavel(app.tema, ao_atualizar=None)   # puxar para atualizar só no Início
         raiz.add_widget(self.painel)
         raiz.add_widget(navegacao(app, "plataformas"))
         self.add_widget(raiz)

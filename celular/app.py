@@ -332,7 +332,9 @@ class SistemaFotograficoApp(App):
         return True
 
     def on_resume(self):
-        Clock.schedule_once(lambda dt: self.sincronizar(), 0.3)
+        # Voltando do segundo plano NÃO sincroniza sozinho: só ao abrir o app e quando
+        # puxar a tela Início para baixo (pedido do usuário, 1.0.9).
+        self.atualizar_telas()
         Clock.schedule_once(lambda dt: self.verificar_atualizacao(), 2)
 
     # -- atualização do app (Releases do GitHub) ---------------------------------------
