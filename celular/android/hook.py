@@ -3,19 +3,14 @@ Ajuste do AndroidManifest.xml na hora de gerar o APK (buildozer.spec → p4a.hoo
 
 O python-for-android não tem opção para registrar um BroadcastReceiver, e os lembretes
 precisam de um (android/java/com/sistemafotografico/lembretes/Lembretes.java): é ele que
-mostra o aviso na hora marcada e agenda tudo de novo quando o celular reinicia.
+mostra o aviso na hora marcada.
 """
 from pathlib import Path
 
+# Só recebe os alarmes do próprio app (nada de fora, nada ao ligar o celular): depois de
+# reiniciar, os lembretes voltam quando o app é aberto.
 RECEPTOR = """
-    <receiver android:name="com.sistemafotografico.lembretes.Lembretes" android:exported="true">
-        <intent-filter>
-            <action android:name="android.intent.action.BOOT_COMPLETED" />
-            <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            <action android:name="android.intent.action.TIME_SET" />
-            <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-        </intent-filter>
-    </receiver>
+    <receiver android:name="com.sistemafotografico.lembretes.Lembretes" android:exported="false" />
 """
 
 

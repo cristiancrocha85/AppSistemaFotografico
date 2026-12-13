@@ -1,8 +1,13 @@
 # Versão do app do celular. O buildozer.spec lê este número (version.regex),
 # então o APK e o que aparece no app são sempre iguais. Suba a cada mudança.
-__version__ = "1.0.7"
+__version__ = "1.0.8"
 
 NOVIDADES = {
+    "1.0.8": [
+        "Correção: a 1.0.7 não instalava por cima em alguns celulares",
+        "Notificações continuam: véspera e horas antes de cada trabalho (Ajustes → Notificações)",
+        "Depois de reiniciar o celular, abra o app uma vez para os lembretes voltarem",
+    ],
     "1.0.7": [
         "Notificações: lembrete na véspera e algumas horas antes de cada trabalho, mesmo com o app fechado",
         "Em Ajustes → Notificações: escolha os horários, se avisa plataformas e/ou particulares, e teste",

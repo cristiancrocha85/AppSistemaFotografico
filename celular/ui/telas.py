@@ -1540,7 +1540,7 @@ class TelaConfig(Screen):
             qtd = getattr(app, "lembretes_agendados", None)
             if qtd is not None:
                 sec.add_widget(rotulo(f"Avisos agendados: [b]{qtd}[/b] (próximas {lembretes.DIAS_A_FRENTE // 7} "
-                                      "semanas). Funcionam com o app fechado.", 12, t["fraco"]))
+                                      "semanas). Funcionam com o app fechado; se reiniciar o celular, abra o app uma vez.", 12, t["fraco"]))
             from nucleo import notificacoes
             from kivy.utils import platform
             if platform == "android" and not notificacoes.permitido():

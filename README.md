@@ -66,7 +66,7 @@ celular/
     armazenamento.py OneDrive e Dropbox
     lembretes.py     quais notificações e quando (véspera / horas antes), pelos Ajustes
     notificacoes.py  ponte para o Android (agenda os lembretes)
-  android/           Lembretes.java (mostra o aviso e reagenda ao reiniciar o celular)
+  android/           Lembretes.java (mostra o aviso na hora marcada)
                      e hook.py (registra o Lembretes no AndroidManifest.xml)
   ui/                telas (Início, Agenda, Trabalho, Novo, Clientes, Plataformas, Dias livres, Ajustes)
   assets/            ícones, abertura, fontes

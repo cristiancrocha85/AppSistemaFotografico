@@ -22,9 +22,9 @@ android.presplash_color = #0B0E13
 orientation = portrait
 fullscreen = 0
 
-# Lembretes (notificações): mostrar aviso (Android 13+), agendar de novo depois de reiniciar
-# e disparar na hora exata
-android.permissions = INTERNET,POST_NOTIFICATIONS,RECEIVE_BOOT_COMPLETED,SCHEDULE_EXACT_ALARM,USE_EXACT_ALARM
+# Lembretes: só a permissão de mostrar notificação (Android 13+). As permissões de alarme exato
+# e de iniciar com o celular (1.0.7) impediam a atualização por cima em alguns celulares.
+android.permissions = INTERNET,POST_NOTIFICATIONS
 # Código Java dos lembretes (BroadcastReceiver) e o hook que o registra no AndroidManifest.xml
 android.add_src = android/java
 p4a.hook = android/hook.py
