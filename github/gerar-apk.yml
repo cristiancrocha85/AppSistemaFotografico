@@ -62,8 +62,9 @@ jobs:
           path: |
             ~/.buildozer
             celular/.buildozer
-          key: buildozer-${{ matrix.variante }}-${{ hashFiles('celular/buildozer.spec') }}
-          restore-keys: buildozer-${{ matrix.variante }}-
+          # O cache guarda caminhos com o nome do repositório: trocou o nome, troque o "v2"
+          key: buildozer-v2-${{ github.event.repository.name }}-${{ matrix.variante }}-${{ hashFiles('celular/buildozer.spec') }}
+          restore-keys: buildozer-v2-${{ github.event.repository.name }}-${{ matrix.variante }}-
 
       - name: Chave de assinatura fixa
         env:
