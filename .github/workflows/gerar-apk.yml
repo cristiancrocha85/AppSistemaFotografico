@@ -95,7 +95,11 @@ jobs:
             yes | buildozer android debug > build.log 2>&1
             status=$?
           fi
-          if [ $status -ne 0 ]; then echo "===== ULTIMAS LINHAS ====="; tail -n 150 build.log; exit 1; fi
+          if [ $status -ne 0 ]; then
+            echo "===== ERROS ====="; grep -n -B3 -A30 -E "Traceback|Exception|error:|FAILED|BUILD FAILED" build.log | grep -v "^[0-9]*-.*#     " | tail -n 250
+            echo "===== ANTES DO ERRO ====="; grep -v "#     " build.log | tail -n 120
+            exit 1
+          fi
           tail -n 20 build.log
 
       - uses: actions/upload-artifact@v6
