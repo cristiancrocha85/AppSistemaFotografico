@@ -7,7 +7,7 @@ package.domain = com.sistemafotografico
 
 source.dir = .
 source.include_exts = py,png,jpg,kv,json,ttf
-source.exclude_dirs = bin,.buildozer,testes
+source.exclude_dirs = bin,.buildozer,testes,android
 
 # A versão vem de nucleo/versao.py (o mesmo número que aparece no app)
 version.regex = __version__ = ['"](.*)['"]
@@ -22,7 +22,12 @@ android.presplash_color = #0B0E13
 orientation = portrait
 fullscreen = 0
 
-android.permissions = INTERNET
+# Lembretes (notificações): mostrar aviso (Android 13+), agendar de novo depois de reiniciar
+# e disparar na hora exata
+android.permissions = INTERNET,POST_NOTIFICATIONS,RECEIVE_BOOT_COMPLETED,SCHEDULE_EXACT_ALARM,USE_EXACT_ALARM
+# Código Java dos lembretes (BroadcastReceiver) e o hook que o registra no AndroidManifest.xml
+android.add_src = android/java
+p4a.hook = android/hook.py
 android.api = 34
 android.minapi = 24
 android.archs = arm64-v8a, armeabi-v7a

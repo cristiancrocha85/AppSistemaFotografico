@@ -84,6 +84,7 @@ class SistemaFotograficoApp(App):
         self._montar_telas("inicio")
         Clock.schedule_once(lambda dt: self.sincronizar(), 0.6)
         Clock.schedule_once(lambda dt: self.verificar_atualizacao(), 3)
+        Clock.schedule_once(lambda dt: self._permissao_lembretes(), 2)
 
     def _montar_telas(self, abrir):
         self.tema = Tema(self.config_app.tema)
@@ -207,6 +208,7 @@ class SistemaFotograficoApp(App):
 
     def atualizar_telas(self):
         self.visao = self._calcular_visao()
+        self.agendar_lembretes()
         for tela in (self.t_inicio, self.t_agenda, self.t_clientes, self.t_plataformas):
             try:
                 tela.atualizar()
@@ -225,6 +227,28 @@ class SistemaFotograficoApp(App):
             novo = next((x for x in self.visao["trabalhos"] if x.get("id") == id_), None)
             if novo:
                 self.t_trabalho.abrir(novo)
+
+    # -- lembretes (notificações) ---------------------------------------------------
+    def agendar_lembretes(self):
+        """Agenda no Android os avisos dos próximos trabalhos (troca os anteriores)."""
+        from nucleo import lembretes, notificacoes
+        try:
+            lista = lembretes.calcular(self.visao, lembretes.ajustes(self.config_app.dados))
+            self.lembretes_agendados = notificacoes.agendar(lista)
+        except Exception:
+            import traceback
+            log("ERRO AO AGENDAR LEMBRETES:\n" + traceback.format_exc())
+
+    def _permissao_lembretes(self):
+        """Android 13+: pede uma vez para mostrar notificações (se os lembretes estiverem ligados)."""
+        from nucleo import lembretes, notificacoes
+        if lembretes.ajustes(self.config_app.dados)["ligado"] and not self.config_app.dados.get("pediu_notificacao"):
+            self.config_app.dados["pediu_notificacao"] = True
+            try:
+                self.config_app.salvar()
+            except OSError:
+                pass
+            notificacoes.pedir_permissao()
 
     def enviar_pedido(self, pedido, texto):
         self.fila.adicionar(pedido)

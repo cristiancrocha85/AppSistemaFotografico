@@ -146,5 +146,45 @@ class TesteApp(unittest.TestCase):
         self.assertEqual(self.fila.enviados.quantidade(), 0)
 
 
+class TesteLembretes(unittest.TestCase):
+    def visao(self):
+        from nucleo import dados as d
+        trabalhos = [
+            {"id": 1, "data": "2026-12-10", "horario": "07:00", "evento": "Corrida X", "particular": False,
+             "plataforma": "Fotop", "local": "Parque", "status": "Agendado"},
+            {"id": 2, "data": "2026-12-12", "horario": "", "evento": "Casamento", "particular": True,
+             "cliente": "Ana", "status": "Agendado"},
+            {"id": 3, "data": "2026-12-11", "horario": "10:00", "evento": "Cancelado", "particular": False,
+             "status": "Cancelado"},
+            {"id": 4, "data": "2027-06-01", "horario": "10:00", "evento": "Longe", "particular": False,
+             "status": "Agendado"},
+        ]
+        return d.montar({"trabalhos": trabalhos}, [], [], hoje=HOJE)
+
+    def test_calcula_vespera_e_antes(self):
+        from datetime import datetime
+        from nucleo import lembretes
+        a = lembretes.ajustes({})
+        lista = lembretes.calcular(self.visao(), a, agora=datetime(2026, 12, 6, 12, 0))
+        self.assertEqual([x["quando"] for x in lista],
+                         ["2026-12-09T20:00", "2026-12-10T05:00", "2026-12-11T20:00"])
+        self.assertEqual(lista[0]["titulo"], "Amanhã: Corrida X")
+        self.assertIn("07:00 · Parque · Fotop", lista[0]["texto"])
+        self.assertEqual(lista[1]["titulo"], "Daqui a 2 h: Corrida X")
+        self.assertEqual(len({x["chave"] for x in lista}), 3)
+
+    def test_ajustes(self):
+        from datetime import datetime
+        from nucleo import lembretes
+        agora = datetime(2026, 12, 6, 12, 0)
+        so_part = lembretes.ajustes({"lembretes": {"plataformas": False, "antes": False, "vespera_hora": "21:00"}})
+        self.assertEqual([x["quando"] for x in lembretes.calcular(self.visao(), so_part, agora)],
+                         ["2026-12-11T21:00"])
+        self.assertEqual(lembretes.calcular(self.visao(), lembretes.ajustes({"lembretes": {"ligado": False}}), agora),
+                         [])
+        # horário inválido salvo volta para o padrão
+        self.assertEqual(lembretes.ajustes({"lembretes": {"vespera_hora": "3:00"}})["vespera_hora"], "20:00")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

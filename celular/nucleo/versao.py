@@ -1,8 +1,13 @@
 # Versão do app do celular. O buildozer.spec lê este número (version.regex),
 # então o APK e o que aparece no app são sempre iguais. Suba a cada mudança.
-__version__ = "1.0.6"
+__version__ = "1.0.7"
 
 NOVIDADES = {
+    "1.0.7": [
+        "Notificações: lembrete na véspera e algumas horas antes de cada trabalho, mesmo com o app fechado",
+        "Em Ajustes → Notificações: escolha os horários, se avisa plataformas e/ou particulares, e teste",
+        "Atualizações do app pelo endereço novo do GitHub (AppSistemaFotografico)",
+    ],
     "1.0.6": [
         "Agenda: troque de mês pelas setas, arrastando o calendário para o lado ou tocando no nome do mês",
         "Agenda: botão Voltar para hoje",

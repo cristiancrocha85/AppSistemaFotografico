@@ -64,6 +64,10 @@ celular/
     fila.py          pedidos na fila / enviados / resumo do PC
     dados.py         junta o resumo do PC com os pedidos ainda não aplicados
     armazenamento.py OneDrive e Dropbox
+    lembretes.py     quais notificações e quando (véspera / horas antes), pelos Ajustes
+    notificacoes.py  ponte para o Android (agenda os lembretes)
+  android/           Lembretes.java (mostra o aviso e reagenda ao reiniciar o celular)
+                     e hook.py (registra o Lembretes no AndroidManifest.xml)
   ui/                telas (Início, Agenda, Trabalho, Novo, Clientes, Plataformas, Dias livres, Ajustes)
   assets/            ícones, abertura, fontes
 ferramentas/gerar_imagens.py   refaz os ícones a partir de assets/logo_origem.png (obturador do PC)

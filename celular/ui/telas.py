@@ -23,6 +23,7 @@ from kivy.utils import escape_markup
 
 from nucleo import armazenamento as arm
 from nucleo import dados
+from nucleo import lembretes
 from nucleo.config import NOMES_SERVICO, NOMES_TEMA, PASTA_REMOTA, SERVICOS, TEMAS, TESTE, TIPOS_EVENTO_PADRAO
 from nucleo.fila import DESCRICAO_ACAO, SITUACOES, criar_alteracao, criar_cliente, criar_situacao, criar_trabalho
 from nucleo.valores import (DIAS_SEMANA, MESES, data_br, data_curta, data_iso, data_longa, formatar,
@@ -1475,6 +1476,8 @@ class TelaConfig(Screen):
         sec2.add_widget(rotulo("Automático segue o tema do celular.", 12, t["fraco"]))
         c.add_widget(sec2)
 
+        self._secao_notificacoes(c, t)
+
         c.add_widget(rotulo_secao("Atualização do app", t))
         sec_at = cartao(t, spacing=dp(8))
         nova = app.nova_versao()
@@ -1503,6 +1506,118 @@ class TelaConfig(Screen):
         rod.add_widget(rotulo_linha(f"{'Sistema Fotográfico Teste' if TESTE else 'Sistema Fotográfico'} · "
                                     f"app {__version__}" + (f" · PC {sistema}" if sistema else ""), 12, t["fraco"]))
         c.add_widget(rod)
+
+    # -- notificações (lembretes dos trabalhos) ---------------------------------
+    def _secao_notificacoes(self, c, t):
+        app = self.app
+        a = lembretes.ajustes(app.config_app.dados)
+        c.add_widget(rotulo_secao("Notificações", t))
+        sec = cartao(t, spacing=dp(8))
+        liga = GrupoChips(["Ligadas", "Desligadas"], t,
+                          ao_mudar=lambda nome: self._mudar_lembrete("ligado", nome == "Ligadas"))
+        liga.escolher("Ligadas" if a["ligado"] else "Desligadas")
+        sec.add_widget(liga)
+        if a["ligado"]:
+            sec.add_widget(rotulo("[b]Na véspera[/b]", 13, t["texto"]))
+            vespera = GrupoChips(["Não"] + list(lembretes.OPCOES_VESPERA), t,
+                                 ao_mudar=lambda nome: self._mudar_vespera(nome))
+            vespera.escolher(a["vespera_hora"] if a["vespera"] else "Não")
+            sec.add_widget(vespera)
+            sec.add_widget(rotulo("[b]Antes do horário do trabalho[/b]", 13, t["texto"]))
+            nomes_antes = {f"{h} h antes": h for h in lembretes.OPCOES_ANTES}
+            antes = GrupoChips(["Não"] + list(nomes_antes), t,
+                               ao_mudar=lambda nome: self._mudar_antes(nomes_antes.get(nome)))
+            antes.escolher(f"{a['antes_horas']} h antes" if a["antes"] else "Não")
+            sec.add_widget(antes)
+            sec.add_widget(rotulo("[b]Avisar trabalhos de[/b]", 13, t["texto"]))
+            opcoes = {"Plataformas e particulares": (True, True), "Só plataformas": (True, False),
+                      "Só particulares": (False, True)}
+            quais = GrupoChips(list(opcoes), t, ao_mudar=lambda nome: self._mudar_quais(*opcoes[nome]))
+            atual = next((n for n, v in opcoes.items() if v == (a["plataformas"], a["particulares"])),
+                         "Plataformas e particulares")
+            quais.escolher(atual)
+            sec.add_widget(quais)
+            qtd = getattr(app, "lembretes_agendados", None)
+            if qtd is not None:
+                sec.add_widget(rotulo(f"Avisos agendados: [b]{qtd}[/b] (próximas {lembretes.DIAS_A_FRENTE // 7} "
+                                      "semanas). Funcionam com o app fechado.", 12, t["fraco"]))
+            from nucleo import notificacoes
+            from kivy.utils import platform
+            if platform == "android" and not notificacoes.permitido():
+                sec.add_widget(rotulo("As notificações deste app estão bloqueadas no Android.", 13, t["pendente"]))
+                sec.add_widget(Botao("Permitir notificações", ao_tocar=self._permitir, cor_fundo=t["verde"],
+                                     cor_texto=t["sobre_verde"], altura=44))
+            sec.add_widget(Botao("Testar notificação", ao_tocar=self._testar_notificacao, cor_fundo=t["card2"],
+                                 cor_texto=t["texto"], borda=t["borda"], altura=44))
+        c.add_widget(sec)
+
+    def _salvar_lembretes(self, **mudancas):
+        a = lembretes.ajustes(self.app.config_app.dados)
+        a.update(mudancas)
+        self.app.config_app.dados["lembretes"] = a
+        try:
+            self.app.config_app.salvar()
+        except OSError:
+            pass
+        if a["ligado"]:
+            from nucleo import notificacoes
+            notificacoes.pedir_permissao()
+        self.app.agendar_lembretes()
+        self.atualizar()
+
+    def _mudar_lembrete(self, chave, valor):
+        self._salvar_lembretes(**{chave: valor})
+
+    def _mudar_vespera(self, nome):
+        if nome == "Não":
+            self._salvar_lembretes(vespera=False)
+        else:
+            self._salvar_lembretes(vespera=True, vespera_hora=nome)
+
+    def _mudar_antes(self, horas):
+        if horas is None:
+            self._salvar_lembretes(antes=False)
+        else:
+            self._salvar_lembretes(antes=True, antes_horas=horas)
+
+    def _mudar_quais(self, plataformas, particulares):
+        self._salvar_lembretes(plataformas=plataformas, particulares=particulares)
+
+    def _permitir(self):
+        from nucleo import notificacoes
+
+        @mainthread
+        def depois(ok):
+            if not ok:
+                try:
+                    notificacoes.abrir_ajustes_do_android()
+                except Exception:
+                    pass
+            self.atualizar()
+
+        notificacoes.pedir_permissao(depois)
+
+    def _testar_notificacao(self):
+        from nucleo import notificacoes
+
+        @mainthread
+        def depois(ok):
+            try:
+                if ok and notificacoes.testar():
+                    self.app.mensagem("Notificação enviada: olhe na barra do celular", 3)
+                elif not ok:
+                    self.app.mensagem("Permita as notificações para o app avisar", 3)
+                else:
+                    self.app.mensagem("As notificações só funcionam no celular", 3)
+            except Exception as e:
+                self.app.mensagem(f"Não deu para testar ({e.__class__.__name__})", 3)
+            self.atualizar()
+
+        from kivy.utils import platform
+        if platform == "android":
+            notificacoes.pedir_permissao(depois)
+        else:
+            depois(True)
 
     def _esquecer(self, p):
         self.app.fila.enviados.esquecer(p["id"])

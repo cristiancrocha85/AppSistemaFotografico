@@ -13,7 +13,7 @@ import time
 
 from .config import TESTE
 
-REPOSITORIO = "cristiancrocha85/sistema-fotografico-celular"
+REPOSITORIO = "cristiancrocha85/AppSistemaFotografico"
 API = f"https://api.github.com/repos/{REPOSITORIO}/releases/latest"
 ARQUIVO_APK = "app-sistema-fotografico-teste.apk" if TESTE else "app-sistema-fotografico-oficial.apk"
 INTERVALO = 6 * 3600
